@@ -1,0 +1,9 @@
+bgm.mp3 --- Music by Mykola Odnoroh from Pixabay
+sfx_fairy_chimec --- Music by asproductionmusic from Pixabay
+
+AI tools:
+FastOCR (urdu image to text)
+LinnkAI (translate urdu to english)
+Adobe Podcast Enhance (enhance self-made audio files)
+Deepseek (https://chat.deepseek.com/share/xiyz2i1i0m2fd9xbfd + )
+Gemini Nano Banana (Generate images for background)

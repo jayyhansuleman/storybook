@@ -1,0 +1,1002 @@
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Noto+Nastaliq+Urdu:wght@400;700&display=swap');
+
+:root {
+  --sage: #a3b18a;
+  --cream: #f4f1de;
+  --terracotta: #d48c70;
+  --dusty-blue: #8e9aaf;
+  --ink: #2f3e2e;
+  --gold: #e6b85c;
+  --paper: #faf6eb;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #2c3527;
+  font-family: 'Nunito', system-ui, sans-serif;
+  color: var(--ink);
+  user-select: none;
+}
+
+.urdu,
+[dir="rtl"] {
+  font-family: 'Noto Nastaliq Urdu', serif;
+  line-height: 1.95;
+  padding-bottom: 0.35em;
+}
+
+/* ================= SCREENS ================= */
+.screen {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.screen.active {
+  display: flex;
+}
+
+/* ================= ROTATE OVERLAY ================= */
+#rotate-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: linear-gradient(135deg, #e9f0dc, #f4f1de);
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+}
+
+.rotate-card {
+  background: #fffaf0;
+  border: 3px solid var(--sage);
+  border-radius: 24px;
+  padding: 28px 32px;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.12);
+}
+
+.phone-icon {
+  font-size: 3.2rem;
+  animation: rotatePhone 1.8s ease-in-out infinite;
+  display: inline-block;
+  margin-bottom: 12px;
+}
+
+.rotate-text {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin: 6px 0;
+  color: var(--ink);
+}
+
+/* Prevent the Urdu rotate string from flashing before JS picks a language. */
+#rotate-text-ur {
+  display: none;
+}
+
+@keyframes rotatePhone {
+  0%, 25% { transform: rotate(0deg); }
+  65%, 100% { transform: rotate(90deg); }
+}
+
+@media (orientation: portrait) and (max-width: 950px) {
+  #rotate-overlay {
+    display: flex;
+  }
+}
+
+/* ================= SCREEN 0: LANGUAGE SELECTOR ================= */
+#screen-selector {
+  background: radial-gradient(circle at top, #fdfbf3 0%, #dfe9cf 55%, #b7c9a3 100%);
+}
+
+.garden-motif-bg {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 12% 85%, rgba(212,140,112,0.28) 0 14%, transparent 15%),
+    radial-gradient(circle at 88% 82%, rgba(142,154,175,0.28) 0 16%, transparent 17%),
+    radial-gradient(circle at 50% 100%, rgba(163,177,138,0.45) 0 24%, transparent 25%),
+    radial-gradient(circle at 22% 20%, rgba(230,184,92,0.18) 0 10%, transparent 11%),
+    radial-gradient(circle at 78% 24%, rgba(163,177,138,0.22) 0 12%, transparent 13%);
+  pointer-events: none;
+}
+
+.selector-wrap {
+  position: relative;
+  z-index: 2;
+  width: min(92vw, 960px);
+  padding: 16px;
+}
+
+.selector-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(16px, 3vw, 36px);
+}
+
+.lang-card {
+  cursor: pointer;
+  background: rgba(255, 250, 238, 0.92);
+  border: 4px solid var(--sage);
+  border-radius: 28px;
+  padding: clamp(18px, 3.5vh, 36px) clamp(14px, 2.5vw, 28px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  box-shadow: 0 14px 30px rgba(47, 62, 46, 0.14);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  min-height: 220px;
+}
+
+.lang-card:hover,
+.lang-card:focus-visible {
+  transform: translateY(-6px) scale(1.02);
+  border-color: var(--terracotta);
+  box-shadow: 0 18px 36px rgba(47, 62, 46, 0.22);
+  outline: none;
+}
+
+.lang-card:active {
+  transform: scale(0.98);
+}
+
+.card-motif {
+  font-size: clamp(2.6rem, 6vh, 4rem);
+  width: clamp(74px, 13vh, 104px);
+  height: clamp(74px, 13vh, 104px);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, #eef4e2, #d8e4c3);
+  border: 2px solid rgba(163, 177, 138, 0.7);
+}
+
+.card-motif-ur {
+  background: linear-gradient(145deg, #f8e9df, #ecd1c1);
+  border-color: rgba(212, 140, 112, 0.7);
+}
+
+.card-title-en {
+  font-size: clamp(1.05rem, 2.8vh, 1.55rem);
+  font-weight: 800;
+  text-align: center;
+  color: var(--ink);
+}
+
+.card-title-ur {
+  font-size: clamp(1.15rem, 3.1vh, 1.75rem);
+  font-weight: 700;
+  text-align: center;
+  color: var(--ink);
+  padding-bottom: 0.45em;
+}
+
+.card-badge {
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #5b6e54;
+  background: rgba(163, 177, 138, 0.28);
+  padding: 4px 14px;
+  border-radius: 999px;
+}
+
+/* ================= SCREEN 1: TITLE ================= */
+#screen-title {
+  background: linear-gradient(160deg, #f7f4e7, #cfdcb9);
+}
+
+.title-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 20% 85%, rgba(163,177,138,0.5), transparent 35%),
+    radial-gradient(circle at 80% 80%, rgba(212,140,112,0.25), transparent 32%);
+}
+
+.title-card {
+  position: relative;
+  z-index: 2;
+  background: rgba(255, 251, 240, 0.94);
+  border: 4px solid var(--sage);
+  border-radius: 32px;
+  padding: clamp(22px, 4vh, 40px) clamp(26px, 5vw, 56px);
+  text-align: center;
+  max-width: 88vw;
+  box-shadow: 0 18px 40px rgba(47, 62, 46, 0.16);
+}
+
+.title-sparkle {
+  font-size: 2rem;
+  margin-bottom: 4px;
+}
+
+.title-main {
+  font-size: clamp(1.6rem, 4.6vh, 2.7rem);
+  font-weight: 800;
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+
+.title-main.urdu {
+  font-size: clamp(1.8rem, 5.2vh, 3rem);
+  line-height: 2;
+  padding-bottom: 0.3em;
+}
+
+.title-author {
+  font-size: clamp(0.95rem, 2vh, 1.15rem);
+  color: #5f6f57;
+  font-weight: 700;
+  margin-bottom: 22px;
+}
+
+.btn-start {
+  cursor: pointer;
+  border: none;
+  background: linear-gradient(180deg, #8aa16f, #6f8855);
+  color: #fffdf5;
+  font-size: clamp(1.05rem, 2.4vh, 1.35rem);
+  font-weight: 800;
+  padding: 14px 42px;
+  border-radius: 999px;
+  box-shadow: 0 8px 18px rgba(70, 90, 54, 0.32);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  font-family: inherit;
+}
+
+.btn-start:hover {
+  transform: translateY(-2px) scale(1.03);
+}
+
+.btn-start:active {
+  transform: scale(0.97);
+}
+
+/* ================= SCREEN 2: BOOK STAGE ================= */
+#screen-book {
+  background: #2d3728;
+}
+
+.book-stage {
+  position: relative;
+  width: min(100vw, calc(100dvh * 16 / 9));
+  height: min(100dvh, calc(100vw * 9 / 16));
+  max-width: 100vw;
+  max-height: 100dvh;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--paper);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+}
+
+/* Top bar */
+.top-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  padding: 10px 14px;
+  pointer-events: none;
+}
+
+.top-bar > * {
+  pointer-events: auto;
+}
+
+.top-spacer {
+  flex: 1;
+}
+
+.icon-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.75);
+  background: rgba(255, 250, 238, 0.78);
+  backdrop-filter: blur(4px);
+  font-size: 1.15rem;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+
+/* Page number ring */
+.page-ring {
+  position: absolute;
+  left: 50%;
+  top: 9px;
+  transform: translateX(-50%);
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: rgba(255, 250, 238, 0.62);
+  border-radius: 50%;
+  backdrop-filter: blur(3px);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+}
+
+.page-ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.ring-track {
+  fill: none;
+  stroke: rgba(47, 62, 46, 0.2);
+  stroke-width: 3;
+}
+
+.ring-progress {
+  fill: none;
+  stroke: var(--terracotta);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 125.66;
+  transition: stroke-dashoffset 0.4s ease;
+}
+
+.page-ring-text {
+  position: relative;
+  z-index: 2;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1;
+}
+
+.page-ring-text.urdu {
+  font-family: 'Noto Nastaliq Urdu', serif;
+  font-size: 10px;
+  line-height: 1;
+  padding: 0;
+  transform: translateY(2px);
+}
+
+/* 3D Pages */
+.pages-viewport {
+  position: absolute;
+  inset: 0;
+  perspective: 1800px;
+  overflow: hidden;
+}
+
+.page {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  transform-origin: left center;
+  transition: transform 0.65s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.55s ease;
+  background: var(--paper);
+  overflow: hidden;
+}
+
+.page.active {
+  z-index: 10;
+  transform: rotateY(0deg);
+  opacity: 1;
+}
+
+.page.flip-out {
+  z-index: 20;
+  transform: rotateY(-105deg);
+  opacity: 0.15;
+  pointer-events: none;
+}
+
+.page.hidden {
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.page-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transform-origin: center center;
+}
+
+.page-placeholder {
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(circle at 75% 22%, rgba(230, 184, 92, 0.45) 0 9%, transparent 10%),
+    radial-gradient(circle at 22% 72%, rgba(163, 177, 138, 0.55) 0 24%, transparent 25%),
+    radial-gradient(circle at 70% 75%, rgba(212, 140, 112, 0.35) 0 22%, transparent 23%),
+    linear-gradient(180deg, #eef3e1 0%, #f7f2e2 55%, #c7d7b2 55%, #9eb382 100%);
+}
+
+/*
+ * slowZoom now animates the independent `scale` property instead of
+ * `transform`. This lets the pose classes (.droop, .droop-deep,
+ * .reach-up, .turn-away) and the warmPulse filter animation run at the
+ * same time — CSS animations on `transform` otherwise clobber the pose
+ * transforms completely.
+ */
+.page.active .page-img,
+.page.active .page-placeholder {
+  animation: slowZoom 9s ease-in-out infinite alternate;
+}
+
+@keyframes slowZoom {
+  from { scale: 1; }
+  to { scale: 1.045; }
+}
+
+/* ================= SUBTITLES ================= */
+.subtitle-wrap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4.5%;
+  z-index: 30;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  padding: 0 6%;
+}
+
+.subtitle-box {
+  max-width: 80%;
+  min-height: 40px;
+  background: rgba(255, 251, 240, 0.62);
+  backdrop-filter: blur(3px);
+  border-radius: 14px;
+  padding: 5px 18px;
+  text-align: center;
+  font-size: clamp(0.95rem, 2.15vh, 1.32rem);
+  font-weight: 700;
+  color: #273324;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.subtitle-box.beat-fade {
+  opacity: 0.2;
+  transform: translateY(3px);
+}
+
+.subtitle-box.urdu {
+  font-size: clamp(0.98rem, 2.15vh, 1.35rem);
+  line-height: 1.9;
+  padding: 4px 18px 12px;
+}
+
+/* ================= CONTROLS ================= */
+.bottom-controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 35;
+  display: flex;
+  align-items: center;
+  padding: 10px 16px;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.bottom-controls > * {
+  pointer-events: auto;
+}
+
+.bottom-spacer {
+  flex: 1;
+}
+
+.control-btn {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  background: rgba(255, 250, 238, 0.88);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
+  font-size: 1.25rem;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform 0.16s ease, opacity 0.2s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.control-btn:active {
+  transform: scale(0.92);
+}
+
+.back-btn {
+  width: 46px;
+  height: 46px;
+  font-size: 1rem;
+}
+
+.control-btn:disabled,
+.control-btn.disabled {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.next-btn {
+  width: 66px;
+  height: 66px;
+  background: linear-gradient(180deg, #d99b7f, #c2785b);
+  color: white;
+  border-color: #fff6ea;
+  font-size: 1.65rem;
+}
+
+/* Yellow ring when narration ends */
+.next-btn.audio-ended {
+  border-color: #ffd23f;
+  box-shadow: 0 0 0 4px rgba(255, 210, 63, 0.5), 0 0 20px rgba(255, 210, 63, 0.95);
+  animation: nextRingPulse 1.1s ease-in-out infinite;
+}
+
+@keyframes nextRingPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 4px rgba(255, 210, 63, 0.5), 0 0 16px rgba(255, 210, 63, 0.85);
+  }
+  50% {
+    box-shadow: 0 0 0 7px rgba(255, 210, 63, 0.72), 0 0 26px rgba(255, 210, 63, 1);
+  }
+}
+
+/* Tap advance zone */
+.tap-advance-zone {
+  position: absolute;
+  top: 10%;
+  right: 0;
+  width: 65%;
+  bottom: 18%;
+  z-index: 25;
+  cursor: pointer;
+}
+
+/* ================= FX LAYERS ================= */
+.fx-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 15;
+  overflow: hidden;
+}
+
+.fx-grass {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 24%;
+  background: linear-gradient(180deg, transparent, rgba(116, 146, 86, 0.28));
+  transform-origin: bottom center;
+  z-index: 7;
+}
+
+.fx-grass.sway {
+  animation: grassSway 4.2s ease-in-out infinite alternate;
+}
+
+@keyframes grassSway {
+  from { transform: skewX(-2.5deg); }
+  to { transform: skewX(2.5deg); }
+}
+
+.fx-fairy-glow {
+  position: absolute;
+  left: 24%;
+  top: 22%;
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 236, 168, 0.55), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  z-index: 5;
+}
+
+.fx-fairy-glow.on {
+  opacity: 1;
+  animation: fairyHover 3.2s ease-in-out infinite alternate;
+}
+
+@keyframes fairyHover {
+  from { transform: translateY(-4px) scale(0.96); }
+  to { transform: translateY(6px) scale(1.05); }
+}
+
+.fx-sigh {
+  position: absolute;
+  left: 48%;
+  top: 46%;
+  width: 34px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.75);
+  filter: blur(4px);
+  opacity: 0;
+  z-index: 8;
+}
+
+.fx-sigh.puff {
+  animation: sighUp 2s ease-out forwards;
+}
+
+@keyframes sighUp {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+  25% { opacity: 0.85; transform: translate(6px, -14px) scale(0.9); }
+  100% { opacity: 0; transform: translate(20px, -48px) scale(1.5); }
+}
+
+.fx-sparkle {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ffe49a;
+  box-shadow: 0 0 12px 4px rgba(255, 228, 154, 0.85);
+  opacity: 0;
+  z-index: 9;
+}
+
+.fx-sparkle.burst {
+  animation: sparkleBurst 1.2s ease-out forwards;
+}
+
+@keyframes sparkleBurst {
+  0% { opacity: 1; transform: scale(0.4); }
+  60% { opacity: 1; transform: scale(2.6); }
+  100% { opacity: 0; transform: scale(3.6); }
+}
+
+/* Base image transformations */
+.page-img.droop,
+.page-placeholder.droop {
+  transform: rotate(-1.5deg) translateY(4px);
+  transition: transform 0.8s ease;
+}
+
+.page-img.droop-deep,
+.page-placeholder.droop-deep {
+  transform: rotate(-2.8deg) translateY(9px) scale(0.985);
+  transition: transform 0.9s ease;
+}
+
+.page-img.reach-up,
+.page-placeholder.reach-up {
+  transform: rotate(1.2deg) translateY(-4px) scale(1.02);
+  transition: transform 0.8s ease;
+}
+
+.page-img.turn-away,
+.page-placeholder.turn-away {
+  transform: translateX(-8px) rotate(-1.5deg);
+  transition: transform 0.8s ease;
+}
+
+/*
+ * warmPulse must coexist with slowZoom. The original rule
+ *   .page-img.sun-warm { animation: warmPulse ... }
+ * had lower specificity than
+ *   .page.active .page-img { animation: slowZoom ... }
+ * so warmPulse never actually ran. Combine both animations here with
+ * matching specificity.
+ */
+.page.active .page-img.sun-warm,
+.page.active .page-placeholder.sun-warm {
+  animation:
+    slowZoom 9s ease-in-out infinite alternate,
+    warmPulse 5s ease-in-out infinite alternate;
+}
+
+@keyframes warmPulse {
+  from { filter: brightness(1) saturate(1); }
+  to { filter: brightness(1.06) saturate(1.12); }
+}
+
+/* ================= SCENE 5 FULL FRAMES ================= */
+.fx-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.55s ease, transform 1.1s cubic-bezier(0.2, 0.8, 0.25, 1);
+  will-change: opacity, transform;
+}
+
+.fx-fairy-frame {
+  z-index: 4;
+}
+
+.fx-frame.show {
+  opacity: 1;
+}
+
+/* ================= SCENE 8 SKY LAYERS ================= */
+.fx-sky-a,
+.fx-sky-b {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  will-change: transform, filter, opacity;
+}
+
+.fx-sky-a { z-index: 2; }
+.fx-sky-b { z-index: 3; opacity: 0; }
+
+/* ================= SPIRITES / FAIRY EXIT / BUTTERFLY ================= */
+.fx-fairy-exit {
+  position: absolute;
+  left: 32%;
+  top: 22%;
+  width: 12%;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  z-index: 6;
+  pointer-events: none;
+  will-change: left, top, transform, opacity;
+}
+
+.fx-fairy-exit img,
+.fx-butterfly-holder img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: opacity 0.08s linear;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.16));
+}
+
+.wing-b { opacity: 0; }
+
+.flap-single {
+  animation: singleFlap 0.32s ease-in-out infinite alternate;
+}
+
+@keyframes singleFlap {
+  from { transform: scaleX(1) rotate(-2deg); }
+  to { transform: scaleX(0.72) rotate(2deg); }
+}
+
+/* Scene 10 & 11 butterfly holder */
+.fx-mid-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 4;
+  transform: scale(1);
+  transition: opacity 2.1s ease, transform 2.4s ease;
+  will-change: opacity, transform;
+}
+
+.fx-mid-frame.show {
+  opacity: 1;
+  transform: scale(1.035);
+}
+
+.fx-butterfly-holder {
+  position: absolute;
+  left: 47%;
+  top: 33%;
+  width: 13%;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 6;
+  transition: opacity 0.4s ease;
+  will-change: left, top, transform, opacity;
+}
+
+.fx-butterfly-holder.visible {
+  opacity: 1;
+}
+
+.fx-butterfly-holder.flutter {
+  animation: hoverFlutter 1.7s ease-in-out infinite alternate;
+}
+
+@keyframes hoverFlutter {
+  from {
+    transform: translate(-50%, -50%) translate(18px, -56px) rotate(-4deg) scale(1.02);
+  }
+  to {
+    transform: translate(-50%, -50%) translate(32px, -78px) rotate(5deg) scale(1.08);
+  }
+}
+
+/* ================= END SCREEN ================= */
+/* ================= FLOWER & FAIRY SPRITE HOLDERS ================= */
+.fx-flower-holder {
+  position: absolute;
+  left: 50%;
+  top: 60%;
+  width: 20%;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  z-index: 5;
+  pointer-events: none;
+}
+
+.fx-flower-holder img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.14));
+  transition: opacity 0.8s ease;
+}
+
+.fx-flower-holder .flower-b { opacity: 0; }
+
+.fx-fairy-holder {
+  position: absolute;
+  left: 40%;
+  top: 35%;
+  width: 11%;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  z-index: 6;
+  pointer-events: none;
+  will-change: left, top, transform, opacity;
+}
+
+.fx-fairy-holder img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: opacity 0.08s linear;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.16));
+}
+
+#screen-end {
+  background: radial-gradient(circle at top, #fdfbf3 0%, #dfe9cf 58%, #b7c9a3 100%);
+}
+
+.end-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 14% 84%, rgba(212,140,112,0.25), transparent 26%),
+    radial-gradient(circle at 86% 80%, rgba(142,154,175,0.25), transparent 26%),
+    radial-gradient(circle at 50% 105%, rgba(163,177,138,0.42), transparent 34%);
+  pointer-events: none;
+}
+
+.end-card {
+  position: relative;
+  z-index: 2;
+  background: rgba(255, 251, 240, 0.94);
+  border: 4px solid var(--sage);
+  border-radius: 32px;
+  padding: clamp(20px, 4vh, 34px) clamp(24px, 5vw, 52px);
+  text-align: center;
+  max-width: 86vw;
+  box-shadow: 0 18px 40px rgba(47, 62, 46, 0.16);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.end-butterfly {
+  width: clamp(56px, 10vh, 84px);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  animation: endFlap 0.7s ease-in-out infinite alternate;
+}
+
+@keyframes endFlap {
+  from { transform: scaleX(1) rotate(-4deg); }
+  to { transform: scaleX(0.76) rotate(4deg); }
+}
+
+.end-title {
+  font-size: clamp(1.35rem, 4vh, 2.2rem);
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.end-title.urdu {
+  font-size: clamp(1.5rem, 4.4vh, 2.4rem);
+  line-height: 2;
+  padding-bottom: 0.25em;
+}
+
+.end-heading {
+  font-size: clamp(1.1rem, 3vh, 1.7rem);
+  font-weight: 800;
+  color: #6b7f5d;
+}
+
+.end-heading.urdu {
+  font-size: clamp(1.2rem, 3.2vh, 1.8rem);
+  line-height: 1.95;
+  padding-bottom: 0.3em;
+}
+
+.end-actions {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+.btn-secondary {
+  cursor: pointer;
+  border: 2px solid var(--sage);
+  background: #fffaf0;
+  color: var(--ink);
+  font-size: clamp(0.95rem, 2vh, 1.15rem);
+  font-weight: 800;
+  padding: 12px 28px;
+  border-radius: 999px;
+  transition: transform 0.18s ease;
+  font-family: inherit;
+}
+
+.btn-secondary:hover {
+  transform: translateY(-2px) scale(1.02);
+}
+
+.btn-secondary.urdu {
+  line-height: 1.8;
+  padding-bottom: 0.4em;
+}
+
+/* Clickable title card for replaying titlescreen.mp3 */
+.title-card {
+  cursor: pointer;
+}
+
+.title-card::after {
+  content: "🔊";
+  display: block;
+  margin-top: 10px;
+  font-size: 0.95rem;
+  opacity: 0.65;
+  pointer-events: none;
+}

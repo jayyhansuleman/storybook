@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>دنیا کی پہلی تتلی | The World's First Butterfly</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Portrait Rotate Overlay (Mobile) -->
+  <div id="rotate-overlay" role="dialog" aria-modal="true" aria-live="polite">
+    <div class="rotate-card">
+      <div class="phone-icon">📱↻</div>
+      <p id="rotate-text-en" class="rotate-text">Please turn your device sideways</p>
+      <p id="rotate-text-ur" class="rotate-text urdu" dir="rtl">براہ کرم اپنی اسکرین گھمائیں</p>
+    </div>
+  </div>
+
+  <!-- SCREEN 0: Language Selector -->
+  <section id="screen-selector" class="screen active">
+    <div class="garden-motif-bg"></div>
+    <div class="selector-wrap">
+      <div class="selector-cards">
+        <button class="lang-card" data-lang="en" aria-label="English">
+          <div class="card-motif card-motif-en">📖</div>
+          <h2 id="title-en" class="card-title-en"></h2>
+          <span class="card-badge">English</span>
+        </button>
+
+        <button class="lang-card" data-lang="ur" aria-label="Urdu">
+          <div class="card-motif card-motif-ur">🦋</div>
+          <h2 id="title-ur" class="card-title-ur urdu" dir="rtl"></h2>
+          <span class="card-badge urdu" dir="rtl">اردو</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 1: Title Screen -->
+  <section id="screen-title" class="screen">
+    <div class="title-bg"></div>
+    <div class="title-card">
+      <div class="title-sparkle">✨</div>
+      <h1 id="title-main" class="title-main"></h1>
+      <p id="title-author" class="title-author"></p>
+      <button id="btn-start" class="btn-start"></button>
+    </div>
+  </section>
+
+  <!-- SCREEN 2: Interactive Book Stage -->
+  <section id="screen-book" class="screen">
+    <div class="book-stage" id="book-stage">
+
+      <!-- Top bar: Home + Page number ring -->
+      <div class="top-bar">
+        <button id="btn-home" class="icon-btn" aria-label="Home">🏠</button>
+        <div id="page-ring" class="page-ring" aria-hidden="true">
+          <svg viewBox="0 0 48 48">
+            <circle class="ring-track" cx="24" cy="24" r="20"></circle>
+            <circle id="ring-progress" class="ring-progress" cx="24" cy="24" r="20"></circle>
+          </svg>
+          <span id="page-ring-text" class="page-ring-text">1/11</span>
+        </div>
+        <div class="top-spacer"></div>
+      </div>
+
+      <!-- 3D Pages Container -->
+      <div class="pages-viewport" id="pages-viewport"></div>
+
+      <!-- Tap-to-advance zone -->
+      <div id="tap-advance-zone" class="tap-advance-zone"></div>
+
+      <!-- Subtitles over bottom grass -->
+      <div class="subtitle-wrap">
+        <div id="subtitle-box" class="subtitle-box"></div>
+      </div>
+
+      <!-- Bottom Controls -->
+      <div class="bottom-controls">
+        <button id="btn-back" class="control-btn back-btn" aria-label="Previous page">◀</button>
+        <button id="btn-replay" class="control-btn" aria-label="Replay audio">🔊</button>
+        <div class="bottom-spacer"></div>
+        <button id="btn-next" class="control-btn next-btn" aria-label="Next page">➜</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- SCREEN 3: End Screen -->
+  <section id="screen-end" class="screen">
+    <div class="end-bg"></div>
+    <div class="end-card">
+      <img id="end-butterfly" class="end-butterfly" src="assets/images/sprites/butterfly_a.webp" alt="" />
+      <h1 id="end-title" class="end-title"></h1>
+      <p id="end-heading" class="end-heading"></p>
+      <div class="end-actions">
+        <button id="btn-read-again" class="btn-start"></button>
+        <button id="btn-change-lang" class="btn-secondary"></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Audio Elements -->
+  <audio id="audio-bgm" loop preload="auto"></audio>
+  <audio id="audio-sfx" preload="auto"></audio>
+  <audio id="audio-title" preload="auto"></audio>
+  <audio id="audio-voice" preload="auto"></audio>
+
+  <script src="storyData.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+urdu-storybook/
+├── index.html
+├── style.css
+├── app.js
+├── storyData.js
+├── assets/
+│   ├── images/
+│   │   ├── scene01.webp ... scene03.webp, scene0405.webp
+│   │   └── scene06.webp, scene0709.webp, scene08a.webp, scene08b.webp, scene1011.webp (9 images)
+│   └── audio/
+│       ├── bgm.mp3
+│       ├── sfx_page.mp3
+│       ├── sfx_chime.mp3
+│       ├── sfx_fairy_chime.mp3     
+│       ├── ur/
+│       │   ├── scene01.mp3 ... scene11.mp3
+│           └── titlescreen.mp3
+│       └── en/
+│           ├── scene01.mp3 ... scene11.mp3
+│           └── titlescreen.mp3
+│   ├── sprites/ (butterfly_a.webp, butterfly_b.webp, fairy_a.webp, fairy_b.webp, flower_a.webp, flower_b.webp)
+└── story/
+    ├── story-image/
+    │   ├── page1.jpg
+    │   ├── page2.jpg
+    │   ├── page3.jpg
+    │   └── page4.jpg
+    └── ict-urdu-story.txt
+
+
+    --to do. remove bg from sprites. generate left/right direction sprites for all. make fairyqween sprite and her star sprite. make the flower to butterfly shift sprites.
