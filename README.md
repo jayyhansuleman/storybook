@@ -7,7 +7,7 @@ Built for CS150 - ICT&AI course at ITU under Professor Sarfraz Raza by BSCS26002
 - **English Title:** The World's First Butterfly
 - **Original Story Author:** غلام عباس (Ghulam Abbas)
 - **Format:** 11-scene landscape (16:9) interactive web book with narration, synced subtitles, page-turn transitions, and lightweight animations
-- **Live Demo:** `https://<your-username>.github.io/<your-repo-name>/` *(replace after enabling GitHub Pages)*
+- **Live Demo:** `https://jayyhansuleman.github.io/storybook/`
 
 ---
 
