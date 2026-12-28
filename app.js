@@ -63,7 +63,16 @@
   const VOICE_PLAY_TIMEOUT_MS = 1800;
   const RING_CIRCUMFERENCE = 2 * Math.PI * 20;
 
-  // Language-specific title screen narration
+  // Default home positions (override per scene via *Config)
+  const FAIRY_HOME_X = 40;
+  const FAIRY_HOME_Y = 35;
+  const BUTTERFLY_HOME_X = 53;
+  const BUTTERFLY_HOME_Y = 38;
+  const LIFT_OFF_HOME_X = 47;
+  const LIFT_OFF_HOME_Y = 33;
+  const QUEEN_HOME_X = 50;
+  const QUEEN_HOME_Y = 28;
+
   const TITLE_AUDIO_FILES = {
     en: "assets/audio/en/titlescreen.mp3",
     ur: "assets/audio/ur/titlescreen.mp3"
@@ -77,17 +86,17 @@
   };
 
   const SFX_MAP = {
-    sfx_chime: { files: [SFX_FILES.sfx_chime], synth: "chime" },
-    sfx_finale_chime: { files: [SFX_FILES.sfx_fairy_chime, SFX_FILES.sfx_chime], synth: "chime" },
-    sfx_fairy_chime: { files: [SFX_FILES.sfx_fairy_chime], synth: "chime" },
-    sfx_fairy_shimmer: { files: [SFX_FILES.sfx_fairy_shimmer, SFX_FILES.sfx_fairy_chime], synth: "chime" },
-    sfx_magic_sparkle: { files: [SFX_FILES.sfx_fairy_shimmer, SFX_FILES.sfx_fairy_chime], synth: "chime" },
-    sfx_magic_kiss: { files: [SFX_FILES.sfx_fairy_shimmer, SFX_FILES.sfx_fairy_chime], synth: "chime" },
-    sfx_birds_sun: { files: [SFX_FILES.sfx_chime], synth: "chime" },
-    sfx_soft_wind: { synth: "wind" },
-    sfx_night_transition: { synth: "wind" },
-    sfx_wind_gust: { synth: "wind" },
-    sfx_sigh: { synth: "sigh" }
+    sfx_chime:           { files: [SFX_FILES.sfx_chime],                                    synth: "chime" },
+    sfx_finale_chime:    { files: [SFX_FILES.sfx_fairy_chime, SFX_FILES.sfx_chime],         synth: "chime" },
+    sfx_fairy_chime:     { files: [SFX_FILES.sfx_fairy_chime],                              synth: "chime" },
+    sfx_fairy_shimmer:   { files: [SFX_FILES.sfx_fairy_shimmer, SFX_FILES.sfx_fairy_chime], synth: "chime" },
+    sfx_magic_sparkle:   { files: [SFX_FILES.sfx_fairy_shimmer, SFX_FILES.sfx_fairy_chime], synth: "chime" },
+    sfx_magic_kiss:      { files: [SFX_FILES.sfx_fairy_shimmer, SFX_FILES.sfx_fairy_chime], synth: "chime" },
+    sfx_birds_sun:       { files: [SFX_FILES.sfx_chime],                                    synth: "chime" },
+    sfx_soft_wind:       { synth: "wind" },
+    sfx_night_transition:{ synth: "wind" },
+    sfx_wind_gust:       { synth: "wind" },
+    sfx_sigh:            { synth: "sigh" }
   };
 
   const URDU_DIGITS = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
@@ -106,9 +115,7 @@
     audioBgm.volume = BGM_VOLUME;
     audioBgm.addEventListener("error", () => {});
 
-    if (audioTitle) {
-      audioTitle.addEventListener("error", () => {});
-    }
+    if (audioTitle) audioTitle.addEventListener("error", () => {});
 
     ringProgress.style.strokeDasharray = `${RING_CIRCUMFERENCE}`;
 
@@ -124,16 +131,20 @@
   }
 
   function preloadAllExtras() {
-    const urls = [];
+    const urls = new Set();
     scenes.forEach((s) => {
-      if (s.image) urls.push(s.image);
-      (s.flyFrames || []).forEach((u) => urls.push(u));
-      if (s.skyFrames) urls.push(s.skyFrames.a, s.skyFrames.b);
-      (s.fairyExitSprites || []).forEach((u) => urls.push(u));
-      if (s.midFrame) urls.push(s.midFrame);
-      (s.butterflySprites || []).forEach((u) => urls.push(u));
+      if (s.image) urls.add(s.image);
+      (s.flyFrames || []).forEach((u) => urls.add(u));
+      if (s.skyFrames) { urls.add(s.skyFrames.a); urls.add(s.skyFrames.b); }
+      (s.fairyExitSprites || []).forEach((u) => urls.add(u));
+      if (s.midFrame) urls.add(s.midFrame);
+      (s.butterflySprites || []).forEach((u) => urls.add(u));
+      (s.flowerSprites || []).forEach((u) => urls.add(u));
+      (s.fairySprites || []).forEach((u) => urls.add(u));
+      (s.queenSprites || []).forEach((u) => urls.add(u));
     });
-    urls.filter(Boolean).forEach((u) => {
+    urls.forEach((u) => {
+      if (!u) return;
       const img = new Image();
       img.src = u;
     });
@@ -180,39 +191,15 @@
       });
     }
 
-    btnNext.addEventListener("click", (e) => {
-      e.stopPropagation();
-      nextScene();
-    });
-
-    btnBack.addEventListener("click", (e) => {
-      e.stopPropagation();
-      prevScene();
-    });
-
+    btnNext.addEventListener("click", (e) => { e.stopPropagation(); nextScene(); });
+    btnBack.addEventListener("click", (e) => { e.stopPropagation(); prevScene(); });
     tapAdvanceZone.addEventListener("click", nextScene);
+    btnReplay.addEventListener("click", (e) => { e.stopPropagation(); replayCurrentScene(); });
+    btnHome.addEventListener("click", (e) => { e.stopPropagation(); goHome(); });
 
-    btnReplay.addEventListener("click", (e) => {
-      e.stopPropagation();
-      replayCurrentScene();
-    });
+    btnReadAgain.addEventListener("click", () => { unlockAudio(); startBookFromBeginning(); });
+    btnChangeLang.addEventListener("click", () => { goHome(); });
 
-    btnHome.addEventListener("click", (e) => {
-      e.stopPropagation();
-      goHome();
-    });
-
-    btnReadAgain.addEventListener("click", () => {
-      unlockAudio();
-      startBookFromBeginning();
-    });
-
-    btnChangeLang.addEventListener("click", () => {
-      goHome();
-    });
-
-    // Persistent "playing" listener: the timeline for a scene starts as soon
-    // as its narration actually begins, not on a fixed timer.
     audioVoice.addEventListener("playing", () => {
       if (state._voicePlayingResolver) {
         const fn = state._voicePlayingResolver;
@@ -231,15 +218,9 @@
 
     window.addEventListener("keydown", (e) => {
       if (state.screen !== "book") return;
-      if (e.key === "ArrowRight" || e.key === " ") {
-        e.preventDefault();
-        nextScene();
-      } else if (e.key === "ArrowLeft") {
-        e.preventDefault();
-        prevScene();
-      } else if (e.key === "r" || e.key === "R") {
-        replayCurrentScene();
-      }
+      if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); nextScene(); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); prevScene(); }
+      else if (e.key === "r" || e.key === "R") { replayCurrentScene(); }
     });
 
     document.addEventListener("visibilitychange", () => {
@@ -272,10 +253,7 @@
 
   function stopTitleAudio() {
     if (!audioTitle) return;
-    try {
-      audioTitle.pause();
-      audioTitle.currentTime = 0;
-    } catch (_) {}
+    try { audioTitle.pause(); audioTitle.currentTime = 0; } catch (_) {}
   }
 
   /* ================= LANGUAGE & SCREENS ================= */
@@ -311,13 +289,8 @@
     const enEl = document.getElementById("rotate-text-en");
     const urEl = document.getElementById("rotate-text-ur");
     if (!enEl || !urEl) return;
-    if (lang === "ur") {
-      enEl.style.display = "none";
-      urEl.style.display = "block";
-    } else {
-      enEl.style.display = "block";
-      urEl.style.display = "none";
-    }
+    if (lang === "ur") { enEl.style.display = "none"; urEl.style.display = "block"; }
+    else { enEl.style.display = "block"; urEl.style.display = "none"; }
   }
 
   function showScreen(name) {
@@ -422,6 +395,44 @@
     btnNext.classList.toggle("audio-ended", !!flag);
   }
 
+  /* ================= SPRITE HELPERS ================= */
+  /**
+   * Reads per-sprite position/size/mirror from a scene's *Config object,
+   * applies them to the holder, and stores them on the dataset so animation
+   * functions can read the "home" position from the same place.
+   */
+  function applySpriteConfig(holder, cfg) {
+    if (!holder || !cfg) return;
+    if (typeof cfg.x === "string") { holder.style.left = cfg.x; holder.dataset.homeX = cfg.x; }
+    if (typeof cfg.y === "string") { holder.style.top  = cfg.y; holder.dataset.homeY = cfg.y; }
+    if (typeof cfg.width === "string") { holder.style.width = cfg.width; holder.dataset.homeWidth = cfg.width; }
+    if (cfg.mirror) {
+      holder.dataset.mirror = "1";
+      holder.querySelectorAll("img").forEach((img) => {
+        img.style.transform = "scaleX(-1)";
+      });
+    }
+  }
+
+  /**
+   * Returns {x, y} numeric percent positions for a sprite. Prefers the
+   * dataset values set by applySpriteConfig (from the scene's *Config);
+   * falls back to the supplied defaults.
+   */
+  function getHomeXY(holder, defaultX, defaultY) {
+    let x = defaultX;
+    let y = defaultY;
+    if (holder && holder.dataset.homeX) {
+      const v = parseFloat(holder.dataset.homeX);
+      if (!isNaN(v)) x = v;
+    }
+    if (holder && holder.dataset.homeY) {
+      const v = parseFloat(holder.dataset.homeY);
+      if (!isNaN(v)) y = v;
+    }
+    return { x, y };
+  }
+
   /* ================= SCENE BUILD ================= */
   function makeImg(className, src, onFail) {
     const img = document.createElement("img");
@@ -440,7 +451,7 @@
     page.className = "page hidden";
     page.dataset.sceneId = scene.id;
 
-        if (scene.image) {
+    if (scene.image) {
       const baseImg = makeImg("page-img", scene.image, (img) => {
         img.remove();
         const placeholder = document.createElement("div");
@@ -455,10 +466,8 @@
     fx.className = "fx-layer";
 
     if (scene.skyFrames) {
-      const a = makeImg("fx-sky-a", scene.skyFrames.a, (el) => el.remove());
-      const b = makeImg("fx-sky-b", scene.skyFrames.b, (el) => el.remove());
-      fx.appendChild(a);
-      fx.appendChild(b);
+      fx.appendChild(makeImg("fx-sky-a", scene.skyFrames.a, (el) => el.remove()));
+      fx.appendChild(makeImg("fx-sky-b", scene.skyFrames.b, (el) => el.remove()));
     }
 
     if (Array.isArray(scene.flyFrames)) {
@@ -470,95 +479,79 @@
     }
 
     if (scene.midFrame) {
-      const mid = makeImg("fx-mid-frame", scene.midFrame, (el) => el.remove());
-      fx.appendChild(mid);
+      fx.appendChild(makeImg("fx-mid-frame", scene.midFrame, (el) => el.remove()));
     }
 
     if (Array.isArray(scene.fairyExitSprites)) {
       const holder = document.createElement("div");
       holder.className = "fx-fairy-exit";
-      const a = document.createElement("img");
-      a.className = "wing-a";
-      a.alt = "";
-      const b = document.createElement("img");
-      b.className = "wing-b";
-      b.alt = "";
-      holder.appendChild(a);
-      holder.appendChild(b);
+      const a = document.createElement("img"); a.className = "wing-a"; a.alt = "";
+      const b = document.createElement("img"); b.className = "wing-b"; b.alt = "";
+      holder.appendChild(a); holder.appendChild(b);
       fx.appendChild(holder);
       setupWingPair(holder, scene.fairyExitSprites);
     }
 
-    if (Array.isArray(scene.butterflySprites)) {
+    // ---- Butterfly holder ----
+    if (Array.isArray(scene.butterflySprites) && scene.butterflySprites.length) {
       const holder = document.createElement("div");
       holder.className = "fx-butterfly-holder";
-      const a = document.createElement("img");
-      a.className = "wing-a";
-      a.alt = "";
-      const b = document.createElement("img");
-      b.className = "wing-b";
-      b.alt = "";
-      holder.appendChild(a);
-      holder.appendChild(b);
+      const a = document.createElement("img"); a.className = "wing-a"; a.alt = "";
+      const b = document.createElement("img"); b.className = "wing-b"; b.alt = "";
+      holder.appendChild(a); holder.appendChild(b);
       fx.appendChild(holder);
       setupWingPair(holder, scene.butterflySprites);
     }
+
+    // ---- Multi-frame flower holder (N frames) ----
     if (Array.isArray(scene.flowerSprites) && scene.flowerSprites.length) {
       const holder = document.createElement("div");
       holder.className = "fx-flower-holder";
+      holder.dataset.frameCount = String(scene.flowerSprites.length);
+      holder.dataset.currentFrame = "0";
 
-      const a = document.createElement("img");
-      a.className = "flower-a";
-      a.alt = "";
-      a.addEventListener("error", () => { holder.style.display = "none"; });
-      a.src = scene.flowerSprites[0];
-      holder.appendChild(a);
-
-      const b = document.createElement("img");
-      b.className = "flower-b";
-      b.alt = "";
-      if (scene.flowerSprites[1]) {
-        holder.dataset.hasTwo = "1";
-        b.addEventListener("error", () => {
-          holder.dataset.hasTwo = "0";
-          b.style.display = "none";
+      scene.flowerSprites.forEach((src, i) => {
+        const img = document.createElement("img");
+        img.className = "flower-frame";
+        img.dataset.frameIndex = String(i);
+        img.alt = "";
+        img.style.opacity = i === 0 ? "1" : "0";
+        img.addEventListener("error", () => {
+          if (i === 0) holder.style.display = "none";
         });
-        b.src = scene.flowerSprites[1];
-      } else {
-        holder.dataset.hasTwo = "0";
-        b.style.display = "none";
-      }
-      holder.appendChild(b);
+        img.src = src;
+        holder.appendChild(img);
+      });
 
       fx.appendChild(holder);
     }
 
+    // ---- Fairy holder ----
     if (Array.isArray(scene.fairySprites) && scene.fairySprites.length) {
       const holder = document.createElement("div");
       holder.className = "fx-fairy-holder";
-      const a = document.createElement("img");
-      a.className = "wing-a";
-      a.alt = "";
-      const b = document.createElement("img");
-      b.className = "wing-b";
-      b.alt = "";
-      holder.appendChild(a);
-      holder.appendChild(b);
+      const a = document.createElement("img"); a.className = "wing-a"; a.alt = "";
+      const b = document.createElement("img"); b.className = "wing-b"; b.alt = "";
+      holder.appendChild(a); holder.appendChild(b);
       fx.appendChild(holder);
       setupWingPair(holder, scene.fairySprites);
     }
 
-    const grass = document.createElement("div");
-    grass.className = "fx-grass";
+    // ---- Queen holder (new) ----
+    if (Array.isArray(scene.queenSprites) && scene.queenSprites.length) {
+      const holder = document.createElement("div");
+      holder.className = "fx-queen-holder";
+      const a = document.createElement("img"); a.className = "wing-a"; a.alt = "";
+      const b = document.createElement("img"); b.className = "wing-b"; b.alt = "";
+      holder.appendChild(a); holder.appendChild(b);
+      fx.appendChild(holder);
+      setupWingPair(holder, scene.queenSprites);
+    }
 
-    const glow = document.createElement("div");
-    glow.className = "fx-fairy-glow";
-
-    const sigh = document.createElement("div");
-    sigh.className = "fx-sigh";
-
-    const sparkle = document.createElement("div");
-    sparkle.className = "fx-sparkle";
+    const grass = document.createElement("div"); grass.className = "fx-grass";
+    const glow = document.createElement("div"); glow.className = "fx-fairy-glow";
+    const sigh = document.createElement("div"); sigh.className = "fx-sigh";
+    const sparkle = document.createElement("div"); sparkle.className = "fx-sparkle";
 
     fx.appendChild(grass);
     fx.appendChild(glow);
@@ -574,14 +567,9 @@
     const b = container.querySelector(".wing-b");
     const [aUrl, bUrl] = sprites || [];
 
-    if (!a || !aUrl) {
-      container.style.display = "none";
-      return;
-    }
+    if (!a || !aUrl) { container.style.display = "none"; return; }
 
-    a.addEventListener("error", () => {
-      container.style.display = "none";
-    });
+    a.addEventListener("error", () => { container.style.display = "none"; });
     a.src = aUrl;
 
     if (b && bUrl) {
@@ -642,26 +630,40 @@
     }, intervalMs);
   }
 
-    function prepareSceneExtras(scene, pageEl) {
+  /* ================= SCENE EXTRAS / PREPARATION ================= */
+  function prepareSceneExtras(scene, pageEl) {
+    // Sky base state (scene 8)
     if (scene.id === 8) {
       const a = pageEl.querySelector(".fx-sky-a");
       const b = pageEl.querySelector(".fx-sky-b");
-      if (a) {
-        a.style.transform = "none";
-        a.style.filter = "brightness(1) saturate(1)";
-      }
-      if (b) {
-        b.style.opacity = "0";
-        b.style.transform = "none";
-        b.style.filter = "brightness(1)";
-      }
-    
+      if (a) { a.style.transform = "none"; a.style.filter = "brightness(1) saturate(1)"; }
+      if (b) { b.style.opacity = "0"; b.style.transform = "none"; b.style.filter = "brightness(1)"; }
+    }
 
+    // Per-sprite config (x/y/width/mirror)
+    if (scene.fairyConfig)     applySpriteConfig(pageEl.querySelector(".fx-fairy-holder"),     scene.fairyConfig);
+    if (scene.butterflyConfig) applySpriteConfig(pageEl.querySelector(".fx-butterfly-holder"), scene.butterflyConfig);
+    if (scene.flowerConfig)    applySpriteConfig(pageEl.querySelector(".fx-flower-holder"),    scene.flowerConfig);
+    if (scene.queenConfig)     applySpriteConfig(pageEl.querySelector(".fx-queen-holder"),     scene.queenConfig);
+
+    // Butterfly starts hidden; lift-off / circle animations reveal it
+    if (scene.butterflySprites) {
+      const bh = pageEl.querySelector(".fx-butterfly-holder");
+      if (bh) bh.style.opacity = "0";
+    }
+
+    // Queen starts hidden; queenDescend reveals it
+    if (scene.queenSprites) {
+      const qh = pageEl.querySelector(".fx-queen-holder");
+      if (qh) qh.style.opacity = "0";
+    }
+
+    // Fairy behavior — applies to any scene with fairySprites (5, 6, 7, 9)
     if (scene.fairySprites) {
       const holder = pageEl.querySelector(".fx-fairy-holder");
       if (holder && holder.style.display !== "none") {
         if (scene.fairyBehavior === "enter") {
-          // Stay hidden until the fairyEnter cue fires.
+          // Stay hidden until the fairyEnter cue fires
           holder.style.opacity = "0";
           holder.style.left = "-15%";
           holder.style.top = "115%";
@@ -672,27 +674,9 @@
     }
   }
 
-    if (scene.id === 8) {
-      const a = pageEl.querySelector(".fx-sky-a");
-      const b = pageEl.querySelector(".fx-sky-b");
-      if (a) {
-        a.style.transform = "none";
-        a.style.filter = "brightness(1) saturate(1)";
-      }
-      if (b) {
-        b.style.opacity = "0";
-        b.style.transform = "none";
-        b.style.filter = "brightness(1)";
-      }
-    }
-  }
-
   /* ================= SCENE LOAD ================= */
   function getBaseVisual(pageEl) {
-    return (
-      pageEl.querySelector(".page-img") ||
-      pageEl.querySelector(".page-placeholder")
-    );
+    return pageEl.querySelector(".page-img") || pageEl.querySelector(".page-placeholder");
   }
 
   function loadScene(index, isFirst = false) {
@@ -737,12 +721,6 @@
     });
   }
 
-  /**
-   * Loads the narration for this scene and starts the beat/cue timeline
-   * the moment the audio actually begins playing. If the audio cannot play
-   * (missing file, autoplay block, network error), the timeline still starts
-   * via a fallback so the scene remains usable.
-   */
   function setupScenePlayback(scene, pageEl) {
     playSfx(scene.sfx);
 
@@ -751,7 +729,6 @@
 
     const startTimeline = () => {
       if (timelineStarted) return;
-      // Guard against a stale scene whose voice finishes after we moved on.
       if (state.currentScene !== scene) return;
       timelineStarted = true;
       scheduleBeats(scene, 0);
@@ -781,17 +758,13 @@
         startTimeline();
       };
 
-      // The persistent "playing" listener (registered in bindEvents)
-      // will call this once the narration actually begins.
       state._voicePlayingResolver = fallback;
 
       const fallbackTimer = setTimeout(fallback, VOICE_PLAY_TIMEOUT_MS);
       state.cueTimers.push(fallbackTimer);
 
       const p = audioVoice.play();
-      if (p && typeof p.catch === "function") {
-        p.catch(fallback);
-      }
+      if (p && typeof p.catch === "function") p.catch(fallback);
     }, VOICE_DELAY_MS);
 
     state.cueTimers.push(voiceTimer);
@@ -834,7 +807,6 @@
       return;
     }
 
-    // Fallback: estimate timings from subtitle length.
     let elapsed = offsetMs + 650;
     beats.forEach((beat, i) => {
       const text = beat[state.lang] || "";
@@ -857,10 +829,7 @@
     const starts = (scene.beatStarts && scene.beatStarts[state.lang]) || [];
     const dur = (scene.duration && scene.duration[state.lang]) || 0;
 
-    if (typeof cue.at === "number") {
-      return offsetMs + cue.at;
-    }
-
+    if (typeof cue.at === "number") return offsetMs + cue.at;
     if (typeof cue.fromEndMs === "number" && dur > 0) {
       return offsetMs + Math.max(0, dur * 1000 - cue.fromEndMs);
     }
@@ -874,51 +843,34 @@
     cues.forEach((cue) => {
       const ms = resolveCueMs(cue, scene, offsetMs);
       const timer = setTimeout(() => {
-        if (cue.type === "fx") {
-          triggerFx(cue.name, pageEl, scene);
-        } else if (cue.type === "sfx") {
-          playSfx(cue.name);
-        }
+        if (cue.type === "fx") triggerFx(cue.name, pageEl, scene);
+        else if (cue.type === "sfx") playSfx(cue.name);
       }, ms);
       state.cueTimers.push(timer);
     });
   }
 
   /* ================= RAF HELPERS ================= */
-  /**
-   * Tracks the *latest* RAF id for the loop so it can be cancelled by
-   * clearSceneTimers(). The original code stored the first id only, which
-   * meant long-lived loops (e.g. the finale butterfly circle) could never
-   * be cancelled and would keep running on detached DOM.
-   */
   function startRaf(stepFn) {
     const entry = { id: 0 };
-
     const loop = (ts) => {
       const keep = stepFn(ts);
-      if (keep !== false) {
-        entry.id = requestAnimationFrame(loop);
-      }
+      if (keep !== false) entry.id = requestAnimationFrame(loop);
     };
-
     entry.id = requestAnimationFrame(loop);
     state.rafs.push(entry);
     return entry;
   }
 
-  /* ================= ANIMATION HANDLERS ================= */
-
-   function startSkyShift(pageEl, scene) {
+  /* ================= SKY / MORPH / BUTTERFLY ================= */
+  function startSkyShift(pageEl, scene) {
     const a = pageEl.querySelector(".fx-sky-a");
     const b = pageEl.querySelector(".fx-sky-b");
     if (!a || !b) return;
 
-    const FADE_MS = 900;    // crossfade duration
-    const SWAP_MS = 3500;   // time between swaps (~3.5s)
+    const FADE_MS = 900;
+    const SWAP_MS = 3500;
 
-    // `a` stays fully visible; `b` fades in and out over it. This gives a
-    // clean crossfade — fading both simultaneously on stacked elements
-    // produces a muddy composite.
     a.style.opacity = "1";
     a.style.transform = "none";
     a.style.filter = "brightness(1) saturate(1)";
@@ -929,41 +881,58 @@
     b.style.opacity = "0";
 
     let showingB = false;
-
     const toggle = () => {
       showingB = !showingB;
       b.style.opacity = showingB ? "1" : "0";
       const t = setTimeout(toggle, SWAP_MS);
       state.cueTimers.push(t);
     };
-
     const first = setTimeout(toggle, SWAP_MS);
     state.cueTimers.push(first);
   }
 
   function startFlowerMorph(pageEl) {
-    const mid = pageEl.querySelector(".fx-mid-frame");
-    if (mid) {
-      requestAnimationFrame(() => mid.classList.add("show"));
-    }
+    // Always glow, even if the scene has no flower frames configured.
     const glow = pageEl.querySelector(".fx-fairy-glow");
     if (glow) glow.classList.add("on");
+
+    const holder = pageEl.querySelector(".fx-flower-holder");
+    if (!holder) return;
+
+    const frames = holder.querySelectorAll(".flower-frame");
+    if (frames.length < 2) return;
+
+    const STEP_MS = 900;
+
+    const step = () => {
+      if (!advanceFlowerFrame(holder)) return;
+      const cur = Number(holder.dataset.currentFrame);
+      if (cur < frames.length - 1) {
+        const t = setTimeout(step, STEP_MS);
+        state.cueTimers.push(t);
+      }
+    };
+    step();
   }
 
   function startFlowerLiftOff(pageEl) {
     const holder = pageEl.querySelector(".fx-butterfly-holder");
     if (!holder || holder.style.display === "none") return;
 
+    const home = getHomeXY(holder, LIFT_OFF_HOME_X, LIFT_OFF_HOME_Y);
     holder.classList.remove("flutter");
     holder.classList.add("visible");
     holder.style.opacity = "1";
-    holder.style.left = "47%";
-    holder.style.top = "33%";
-    holder.style.transition = "opacity 0.35s ease, transform 1.8s cubic-bezier(0.2, 0.8, 0.25, 1)";
-    holder.style.transform = "translate(-50%, -50%) translate(0px, 20px) scale(0.82)";
+    holder.style.left = home.x + "%";
+    holder.style.top = home.y + "%";
+    holder.style.transition =
+      "opacity 0.35s ease, transform 1.8s cubic-bezier(0.2, 0.8, 0.25, 1)";
+    holder.style.transform =
+      "translate(-50%, -50%) translate(0px, 20px) scale(0.82)";
 
     requestAnimationFrame(() => {
-      holder.style.transform = "translate(-50%, -50%) translate(18px, -58px) scale(1.03)";
+      holder.style.transform =
+        "translate(-50%, -50%) translate(18px, -58px) scale(1.03)";
     });
 
     startWingFlap(holder, 320);
@@ -986,19 +955,20 @@
 
     holder.classList.add("visible");
     holder.style.opacity = "1";
-    holder.style.width = "12%";
+    if (!holder.style.width) holder.style.width = "12%";
     startWingFlap(holder, 150);
+
+    const home = getHomeXY(holder, BUTTERFLY_HOME_X, BUTTERFLY_HOME_Y);
+    const cx = home.x;
+    const cy = home.y;
+    const rx = 25;
+    const ry = 15;
 
     const t0 = performance.now();
 
     startRaf((ts) => {
       const t = (ts - t0) / 1000;
       const theta = t * 1.05;
-      const cx = 53;
-      const cy = 38;
-      const rx = 25;
-      const ry = 15;
-
       const x = cx + rx * Math.cos(theta);
       const y = cy + ry * Math.sin(theta);
       const tilt = Math.sin(theta) * 10;
@@ -1006,19 +976,18 @@
 
       holder.style.left = `${x.toFixed(2)}%`;
       holder.style.top = `${y.toFixed(2)}%`;
-      holder.style.transform = `translate(-50%, -50%) rotate(${tilt.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+      holder.style.transform =
+        `translate(-50%, -50%) rotate(${tilt.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
       return true;
     });
   }
 
-    /* ================= FAIRY SPRITE HANDLERS ================= */
-  const FAIRY_HOME_X = 40;
-  const FAIRY_HOME_Y = 35;
-
+  /* ================= FAIRY HANDLERS ================= */
   function startFairyEnter(pageEl, scene) {
     const holder = pageEl.querySelector(".fx-fairy-holder");
     if (!holder || holder.style.display === "none") return;
 
+    const home = getHomeXY(holder, FAIRY_HOME_X, FAIRY_HOME_Y);
     const START_X = -15;
     const START_Y = 115;
     const DURATION = 2800;
@@ -1033,21 +1002,19 @@
     const t0 = performance.now();
     startRaf((ts) => {
       const p = Math.min(1, (ts - t0) / DURATION);
-      const e = 1 - Math.pow(1 - p, 3); // ease-out cubic
+      const e = 1 - Math.pow(1 - p, 3);
 
-      const x = START_X + (FAIRY_HOME_X - START_X) * e;
-      const y = START_Y + (FAIRY_HOME_Y - START_Y) * e;
+      const x = START_X + (home.x - START_X) * e;
+      const y = START_Y + (home.y - START_Y) * e;
       const arc = Math.sin(p * Math.PI) * 8;
       const tilt = Math.sin(p * Math.PI * 2) * 10 * (1 - p);
 
       holder.style.left = x.toFixed(2) + "%";
       holder.style.top = (y - arc).toFixed(2) + "%";
-      holder.style.transform = `translate(-50%, -50%) rotate(${tilt.toFixed(1)}deg)`;
+      holder.style.transform =
+        `translate(-50%, -50%) rotate(${tilt.toFixed(1)}deg)`;
 
-      if (p >= 1) {
-        startFairyHover(holder);
-        return false;
-      }
+      if (p >= 1) { startFairyHover(holder); return false; }
       return true;
     });
   }
@@ -1057,16 +1024,19 @@
 
     startWingFlap(holder, 380);
 
+    const home = getHomeXY(holder, FAIRY_HOME_X, FAIRY_HOME_Y);
     const t0 = performance.now();
+
     startRaf((ts) => {
       const t = (ts - t0) / 1000;
-      const x = FAIRY_HOME_X + Math.sin(t * 1.4) * 2.5;
-      const y = FAIRY_HOME_Y + Math.sin(t * 1.8 + 0.6) * 3;
+      const x = home.x + Math.sin(t * 1.4) * 2.5;
+      const y = home.y + Math.sin(t * 1.8 + 0.6) * 3;
       const tilt = Math.sin(t * 1.6) * 4;
 
       holder.style.left = x.toFixed(2) + "%";
       holder.style.top = y.toFixed(2) + "%";
-      holder.style.transform = `translate(-50%, -50%) rotate(${tilt.toFixed(1)}deg)`;
+      holder.style.transform =
+        `translate(-50%, -50%) rotate(${tilt.toFixed(1)}deg)`;
       return true;
     });
   }
@@ -1096,30 +1066,60 @@
 
       holder.style.left = x.toFixed(2) + "%";
       holder.style.top = y.toFixed(2) + "%";
-      holder.style.transform = `translate(-50%, -50%) rotate(${tilt.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+      holder.style.transform =
+        `translate(-50%, -50%) rotate(${tilt.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
       holder.style.opacity = String(Math.max(0, op));
 
-      if (p >= 1) {
-        holder.style.display = "none";
-        return false;
-      }
+      if (p >= 1) { holder.style.display = "none"; return false; }
       return true;
     });
   }
 
-  /* ================= FLOWER SPRITE HANDLER ================= */
-  function startFlowerSwap(pageEl) {
-    const holder = pageEl.querySelector(".fx-flower-holder");
-    if (!holder || holder.dataset.hasTwo !== "1") return;
+  /* ================= QUEEN HANDLER ================= */
+  function startQueenDescend(pageEl) {
+    const holder = pageEl.querySelector(".fx-queen-holder");
+    if (!holder || holder.style.display === "none") return;
 
-    const b = holder.querySelector(".flower-b");
-    if (!b) return;
+    const home = getHomeXY(holder, QUEEN_HOME_X, QUEEN_HOME_Y);
+    holder.style.left = home.x + "%";
+    holder.style.top = home.y + "%";
+
+    startWingFlap(holder, 450);
+
+    holder.style.transition = "none";
+    holder.style.opacity = "0";
+    holder.style.transform = "translate(-50%, -200%)";
+
+    // Force reflow so the browser commits the starting transform
+    void holder.offsetWidth;
 
     requestAnimationFrame(() => {
-      b.style.opacity = "1";
+      holder.style.transition =
+        "opacity 0.9s ease, transform 2.2s cubic-bezier(0.2, 0.8, 0.25, 1)";
+      holder.style.opacity = "1";
+      holder.style.transform = "translate(-50%, -50%)";
     });
   }
 
+  /* ================= FLOWER HANDLERS ================= */
+  function advanceFlowerFrame(holder) {
+    const frames = holder.querySelectorAll(".flower-frame");
+    const cur = Number(holder.dataset.currentFrame || 0);
+    const next = cur + 1;
+    if (next >= frames.length) return false;
+    frames[cur].style.opacity = "0";
+    frames[next].style.opacity = "1";
+    holder.dataset.currentFrame = String(next);
+    return true;
+  }
+
+  function startFlowerSwap(pageEl) {
+    const holder = pageEl.querySelector(".fx-flower-holder");
+    if (!holder) return;
+    advanceFlowerFrame(holder);
+  }
+
+  /* ================= FX DISPATCH ================= */
   function triggerFx(name, pageEl, scene) {
     const base = getBaseVisual(pageEl);
     const grass = pageEl.querySelector(".fx-grass");
@@ -1183,13 +1183,12 @@
         startFlowerSwap(pageEl);
         break;
 
-
       case "dayNightShift":
         startSkyShift(pageEl, scene);
         break;
 
-
       case "queenDescend":
+        startQueenDescend(pageEl);
         if (glow) glow.classList.add("on");
         break;
 
@@ -1229,27 +1228,16 @@
   }
 
   /* ================= AUDIO ================= */
-  /**
-   * One shared AudioContext for all synthesized fallbacks. The original code
-   * created a new context on every call which is often suspended when invoked
-   * from a timer (after a 404 fallback), producing silence.
-   */
   function getAudioContext() {
     if (!state.audioCtx) {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return null;
-      try {
-        state.audioCtx = new Ctx();
-      } catch (_) {
-        return null;
-      }
+      try { state.audioCtx = new Ctx(); } catch (_) { return null; }
     }
-
     if (state.audioCtx.state === "suspended") {
       const p = state.audioCtx.resume();
       if (p && typeof p.catch === "function") p.catch(() => {});
     }
-
     return state.audioCtx;
   }
 
@@ -1294,13 +1282,11 @@
     }
 
     let idx = 0;
-
     const tryNext = () => {
       if (idx >= urls.length) {
         if (synthFallback) playSynthSfx(synthFallback);
         return;
       }
-
       const url = urls[idx++];
       let settled = false;
 
@@ -1318,32 +1304,23 @@
       const p = audioSfx.play();
       if (p && typeof p.then === "function") {
         p.then(() => {
-          if (!settled) {
-            settled = true;
-            audioSfx.removeEventListener("error", onErr);
-          }
+          if (!settled) { settled = true; audioSfx.removeEventListener("error", onErr); }
         }).catch((err) => {
           if (settled) return;
           settled = true;
           audioSfx.removeEventListener("error", onErr);
-          // A play() interrupted by a newer SFX rejects with AbortError.
-          // Do not treat that as a load failure.
           if (err && err.name === "AbortError") return;
           tryNext();
         });
       }
     };
-
     tryNext();
   }
 
   function playSfx(sfxName) {
     if (!sfxName) return;
     const entry = SFX_MAP[sfxName];
-    if (entry) {
-      playFileSfxList(entry.files, entry.synth || null);
-      return;
-    }
+    if (entry) { playFileSfxList(entry.files, entry.synth || null); return; }
     playFileSfxList([SFX_FILES.sfx_chime], "chime");
   }
 
@@ -1421,17 +1398,13 @@
     if (state.sceneIndex >= scenes.length - 1) {
       state.isTransitioning = true;
       showEndScreen();
-      setTimeout(() => {
-        state.isTransitioning = false;
-      }, 650);
+      setTimeout(() => { state.isTransitioning = false; }, 650);
       return;
     }
 
     state.isTransitioning = true;
     loadScene(state.sceneIndex + 1, false);
-    setTimeout(() => {
-      state.isTransitioning = false;
-    }, 650);
+    setTimeout(() => { state.isTransitioning = false; }, 650);
   }
 
   function prevScene() {
@@ -1441,9 +1414,7 @@
 
     state.isTransitioning = true;
     loadScene(state.sceneIndex - 1, false);
-    setTimeout(() => {
-      state.isTransitioning = false;
-    }, 650);
+    setTimeout(() => { state.isTransitioning = false; }, 650);
   }
 
   function replayCurrentScene() {
@@ -1473,15 +1444,11 @@
   function clearSceneTimers() {
     state.cueTimers.forEach((t) => clearTimeout(t));
     state.cueTimers = [];
-
     clearVoiceEndWatch();
-
     state.rafs.forEach((entry) => cancelAnimationFrame(entry.id));
     state.rafs = [];
-
     state.wingContainers.forEach((c) => stopWingFlap(c));
     state.wingContainers = [];
-
     state._voicePlayingResolver = null;
   }
 
