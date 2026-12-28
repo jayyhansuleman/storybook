@@ -64,8 +64,8 @@
   const RING_CIRCUMFERENCE = 2 * Math.PI * 20;
 
   // Default home positions (override per scene via *Config)
-  const FAIRY_HOME_X = 40;
-  const FAIRY_HOME_Y = 35;
+  const FAIRY_HOME_X = 37;
+  const FAIRY_HOME_Y = 48;
   const BUTTERFLY_HOME_X = 53;
   const BUTTERFLY_HOME_Y = 38;
   const LIFT_OFF_HOME_X = 47;
