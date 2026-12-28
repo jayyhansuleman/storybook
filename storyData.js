@@ -457,7 +457,7 @@ const scenes = [{
         ],
         flowerConfig:    { x: "47%", y: "60%", width: "22%" },
         queenSprites:    ["assets/sprites/queen_a.webp", "assets/sprites/queen_b.webp"],
-        queenConfig:     { x: "50%", y: "28%", width: "18%" },
+        queenConfig:     { x: "38%", y: "55%", width: "29%" },
         butterflyConfig: { x: "53%", y: "38%", width: "12%" },
 
         // Fairy Queen arrives on beat 1, stays through the kiss
@@ -466,9 +466,9 @@ const scenes = [{
             "assets/sprites/queen_b.webp"
         ],
         queenConfig: {
-            x: "50%",
-            y: "28%",
-            width: "18%"
+            x: "38%",
+            y: "55%",
+            width: "29%"
         },
 
         // Butterfly hidden until flowerLiftsOff
