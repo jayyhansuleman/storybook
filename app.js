@@ -403,16 +403,56 @@
    */
   function applySpriteConfig(holder, cfg) {
     if (!holder || !cfg) return;
-    if (typeof cfg.x === "string") { holder.style.left = cfg.x; holder.dataset.homeX = cfg.x; }
-    if (typeof cfg.y === "string") { holder.style.top  = cfg.y; holder.dataset.homeY = cfg.y; }
-    if (typeof cfg.width === "string") { holder.style.width = cfg.width; holder.dataset.homeWidth = cfg.width; }
-    if (cfg.mirror) {
-      holder.dataset.mirror = "1";
-      holder.querySelectorAll("img").forEach((img) => {
-        img.style.transform = "scaleX(-1)";
-      });
+
+    if (cfg.x !== undefined) {
+        holder.style.left = cfg.x;
+        holder.dataset.homeX = cfg.x;
     }
-  }
+
+    if (cfg.y !== undefined) {
+        holder.style.top = cfg.y;
+        holder.dataset.homeY = cfg.y;
+    }
+
+    if (cfg.width !== undefined) {
+        holder.style.width = cfg.width;
+        holder.dataset.homeWidth = cfg.width;
+    }
+
+    if (cfg.height !== undefined) {
+        holder.style.height = cfg.height;
+    }
+
+    if (cfg.scale !== undefined) {
+        holder.style.setProperty("--sprite-scale", cfg.scale);
+    }
+
+    if (cfg.rotation !== undefined) {
+        holder.dataset.rotation = cfg.rotation;
+    }
+
+    if (cfg.opacity !== undefined) {
+        holder.style.opacity = cfg.opacity;
+    }
+
+    if (cfg.zIndex !== undefined) {
+        holder.style.zIndex = cfg.zIndex;
+    }
+
+    setSpriteMirror(holder, !!cfg.mirror);
+}
+
+function setSpriteMirror(holder, mirrored) {
+    if (!holder) return;
+
+    holder.dataset.mirror = mirrored ? "1" : "0";
+
+    holder.querySelectorAll("img").forEach(img => {
+        img.style.transform = mirrored
+            ? "scaleX(-1)"
+            : "scaleX(1)";
+    });
+}
 
   /**
    * Returns {x, y} numeric percent positions for a sprite. Prefers the
@@ -547,6 +587,9 @@
       fx.appendChild(holder);
       setupWingPair(holder, scene.queenSprites);
     }
+    const goldenShimmer = document.createElement("div");
+    goldenShimmer.className = "fx-golden-shimmer";
+    fx.appendChild(goldenShimmer);
 
     const grass = document.createElement("div"); grass.className = "fx-grass";
     const glow = document.createElement("div"); glow.className = "fx-fairy-glow";
@@ -658,7 +701,13 @@
       if (qh) qh.style.opacity = "0";
     }
 
-    // Fairy behavior — applies to any scene with fairySprites (5, 6, 7, 9)
+    // Keep every two-frame character animated throughout its scene.
+    ["fx-fairy-holder", "fx-butterfly-holder", "fx-queen-holder", "fx-fairy-exit"].forEach((selector) => {
+      const holder = pageEl.querySelector(selector);
+      if (holder && holder.dataset.hasTwo === "1") startWingFlap(holder, 260);
+    });
+
+    // Fairy behavior — applies to any scene with fairySprites.
     if (scene.fairySprites) {
       const holder = pageEl.querySelector(".fx-fairy-holder");
       if (holder && holder.style.display !== "none") {
@@ -1201,6 +1250,19 @@
         }
         break;
 
+      case "goldenTransformation": {
+        const shimmer = pageEl.querySelector(".fx-golden-shimmer");
+
+        if (shimmer) {
+            shimmer.classList.remove("active");
+            void shimmer.offsetWidth;
+            shimmer.classList.add("active");
+        }
+
+        break;
+      }
+        
+
       case "flowerMorphStart":
         startFlowerMorph(pageEl);
         break;
@@ -1214,7 +1276,7 @@
         break;
 
       case "butterflySoarLoop":
-        startButterflyCircle(pageEl);
+        startButterflyWideCircle(pageEl);
         break;
 
       case "fairiesAndFlowersCheer":
@@ -1450,6 +1512,54 @@
     state.wingContainers.forEach((c) => stopWingFlap(c));
     state.wingContainers = [];
     state._voicePlayingResolver = null;
+  }
+  function startButterflyWideCircle(pageEl) {
+    const holder = pageEl.querySelector(".fx-butterfly-holder");
+
+    if (!holder) return;
+
+    const home = getHomeXY(holder, 53, 38);
+
+    holder.classList.remove("flutter");
+    holder.classList.add("visible");
+
+    holder.style.opacity = "1";
+    holder.style.left = home.x + "%";
+    holder.style.top = home.y + "%";
+
+    const radiusX = 25;
+    const radiusY = 18;
+
+    const duration = 8500;
+    const startTime = performance.now();
+
+    holder.style.transition = "opacity 0.5s ease";
+
+    function animate(now) {
+        if (!holder.isConnected) return;
+
+        const elapsed = (now - startTime) % duration;
+        const angle = (elapsed / duration) * Math.PI * 2;
+
+        const x = home.x + radiusX * Math.cos(angle);
+        const y = home.y + radiusY * Math.sin(angle);
+
+        holder.style.left = x + "%";
+        holder.style.top = y + "%";
+
+        // Face the direction of travel.
+        const movingLeft = Math.sin(angle) < 0;
+
+        setSpriteMirror(holder, movingLeft);
+
+        const frame = requestAnimationFrame(animate);
+        state.rafs.push(frame);
+    }
+
+    const frame = requestAnimationFrame(animate);
+    state.rafs.push(frame);
+
+    startWingFlap(holder, 250);
   }
 
   init();

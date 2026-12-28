@@ -1037,3 +1037,70 @@ html, body {
   transition: opacity 0.08s linear;                     /* smooth wing flap */
   filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.16));   /* matches fairy/butterfly */
 }
+
+.fx-golden-shimmer {
+    position: absolute;
+    left: 47%;
+    top: 60%;
+    width: 22%;
+    aspect-ratio: 1 / 1;
+
+    transform: translate(-50%, -50%) scale(0.3);
+
+    border-radius: 50%;
+    pointer-events: none;
+
+    opacity: 0;
+    z-index: 9;
+
+    background:
+        radial-gradient(
+            circle,
+            rgba(255,255,220,1) 0%,
+            rgba(255,215,90,0.95) 18%,
+            rgba(255,190,50,0.55) 42%,
+            rgba(255,190,50,0) 75%
+        );
+
+    filter: blur(5px);
+}
+
+.fx-golden-shimmer.active {
+    animation: goldenTransformation 2.5s ease-in-out forwards;
+}
+
+@keyframes goldenTransformation {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.3);
+    }
+
+    25% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.2);
+    }
+
+    65% {
+        opacity: 0.9;
+        transform: translate(-50%, -50%) scale(1.6);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(2);
+    }
+}
+
+/* Performance and sprite animation safeguards */
+.fx-fairy-holder, .fx-butterfly-holder, .fx-queen-holder, .fx-fairy-exit {
+  contain: layout paint;
+}
+.fx-fairy-holder img, .fx-butterfly-holder img, .fx-queen-holder img, .fx-fairy-exit img {
+  backface-visibility: hidden;
+  transform-origin: center center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .page.active .page-img, .page.active .page-placeholder, .fx-grass.sway,
+  .fx-fairy-glow.on, .end-butterfly, .next-btn.audio-ended { animation: none !important; }
+  .page, .fx-frame, .fx-mid-frame { transition-duration: 0.01ms !important; }
+}

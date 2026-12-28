@@ -446,41 +446,36 @@ const scenes = [{
     {
         id: 10,
         image: "assets/images/scene1011.webp",
+        flowerSprites: ["assets/sprites/flower_a.webp", "assets/sprites/flower_b.webp", "assets/sprites/flower_c.webp"],
+        queenSprites: ["assets/sprites/queen_a.webp", "assets/sprites/queen_b.webp"],
+        butterflySprites: ["assets/sprites/butterfly_a.webp", "assets/sprites/butterfly_b.webp"],
 
-        // 5-frame morph: flower_a → scene10_a → scene10_b → scene10_c → flower_c (empty stem)
-        flowerSprites: [
-          "assets/sprites/flower_a.webp",
-          "assets/sprites/scene10_a.webp",
-          "assets/sprites/scene10_b.webp",
-          "assets/sprites/scene10_c.webp",
-          "assets/sprites/flower_c.webp"
-        ],
-        flowerConfig:    { x: "47%", y: "60%", width: "22%" },
-        queenSprites:    ["assets/sprites/queen_a.webp", "assets/sprites/queen_b.webp"],
-        queenConfig:     { x: "38%", y: "55%", width: "29%" },
-        butterflyConfig: { x: "53%", y: "38%", width: "12%" },
+        // Scene 10 sprite placement.
+        flowerConfig: {
+          x: "47%",
+          y: "60%",
+          width: "22%",
+          mirror: false
+      },
 
-        // Fairy Queen arrives on beat 1, stays through the kiss
-        queenSprites: [
-            "assets/sprites/queen_a.webp",
-            "assets/sprites/queen_b.webp"
-        ],
-        queenConfig: {
-            x: "38%",
-            y: "55%",
-            width: "29%"
-        },
+      queenConfig: {
+          x: "38%",
+          y: "55%",
+          width: "29%",
+          mirror: false,
+          scale: 1,
+          rotation: 0,
+          zIndex: 8
+      },
 
-        // Butterfly hidden until flowerLiftsOff
-        butterflySprites: [
-            "assets/sprites/butterfly_a.webp",
-            "assets/sprites/butterfly_b.webp"
-        ],
-        butterflyConfig: {
-            x: "53%",
-            y: "38%",
-            width: "12%"
-        },
+      butterflyConfig: {
+          x: "53%",
+          y: "38%",
+          width: "12%",
+          mirror: false,
+          scale: 1,
+          zIndex: 7
+      },
 
         audio: {
             ur: "assets/audio/ur/scene10.mp3",
@@ -516,54 +511,71 @@ const scenes = [{
                 en: "and began fluttering its tiny, delicate petals, flying here and there in the air!"
             }
         ],
-        cues: [{
-                type: "fx",
-                name: "queenDescend",
-                beat: 1,
-                delayMs: 500
-            },
-            {
-                type: "fx",
-                name: "kissSparkleBurst",
-                beat: 3,
-                delayMs: 400
-            },
-            {
-                type: "fx",
-                name: "flowerMorphStart",
-                beat: 3,
-                delayMs: 700
-            },
-            {
-                type: "fx",
-                name: "flowerLiftsOff",
-                beat: 4,
-                delayMs: 250
-            },
-            {
-                type: "fx",
-                name: "butterflyWingsFlap",
-                beat: 5,
-                delayMs: 120
-            }
-        ]
+        cues: [
+    {
+        type: "fx",
+        name: "queenDescend",
+        beat: 1,
+        delayMs: 500
+    },
+    {
+        type: "sfx",
+        name: "sfx_fairy_shimmer",
+        beat: 1,
+        delayMs: 500
+    },
+    {
+        type: "fx",
+        name: "kissSparkleBurst",
+        beat: 3,
+        delayMs: 400
+    },
+    {
+        type: "fx",
+        name: "goldenTransformation",
+        beat: 3,
+        delayMs: 400
+    },
+    {
+        type: "fx",
+        name: "flowerMorphStart",
+        beat: 3,
+        delayMs: 700
+    },
+    {
+        type: "fx",
+        name: "flowerLiftsOff",
+        beat: 4,
+        delayMs: 250
+    },
+    {
+        type: "fx",
+        name: "butterflyWingsFlap",
+        beat: 5,
+        delayMs: 120
+    }
+]
     },
     {
         id: 11,
         image: "assets/images/scene1011.webp",
 
         flowerSprites: ["assets/sprites/flower_c.webp"],
-        flowerConfig:  { x: "47%", y: "60%", width: "22%" },
-        butterflyConfig: { x: "53%", y: "38%", width: "12%" },
-
+        fairySprites: ["assets/sprites/fairy_a.webp", "assets/sprites/fairy_b.webp"],
+        fairyBehavior: "hover",
         butterflySprites: [
             "assets/sprites/butterfly_a.webp",
             "assets/sprites/butterfly_b.webp"
         ],
+        // Scene 11
+
         butterflyConfig: {
             x: "53%",
             y: "38%",
-            width: "12%"
+            width: "12%",
+            mirror: false,
+            scale: 1,
+            zIndex: 7
         },
 
         audio: {
