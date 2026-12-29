@@ -705,7 +705,7 @@ function setSpriteMirror(holder, mirrored) {
     // Queen starts hidden; queenDescend reveals it
     if (scene.queenSprites) {
       const qh = pageEl.querySelector(".fx-queen-holder");
-      if (qh) qh.style.opacity = "0";
+      if (qh) qh.style.opacity = scene.queenPresent ? "1" : "0";
     }
  
     // Keep every two-frame character animated throughout its scene.

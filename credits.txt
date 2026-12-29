@@ -10,3 +10,4 @@ Gemini Nano Banana (Generate images for background)
 CanvaAI (background removal of sprites)
 cloudConvert AI (for image editing and conversion)
 ChatGPT
+Claude

@@ -552,6 +552,7 @@ const scenes = [{
         flowerSprites: ["assets/sprites/flower_c.webp"],
         fairySprites: ["assets/sprites/fairy_a.webp", "assets/sprites/fairy_b.webp"],
         fairyBehavior: "hover",
+        queenSprites: ["assets/sprites/queen_a.webp", "assets/sprites/queen_b.webp"],
         butterflySprites: [
             "assets/sprites/butterfly_a.webp",
             "assets/sprites/butterfly_b.webp"
@@ -614,3 +615,11 @@ scenes.forEach((s) => {
     if (s.queenSprites) s.queenConfig = LAYOUT.queen;
     if (s.butterflySprites) s.butterflyConfig = LAYOUT.butterfly;
 });
+ 
+// Scene 11: the queen stays where she was in scene 10; the fairy moves to the right.
+const finale = scenes.find((s) => s.id === 11);
+finale.queenSprites = ["assets/sprites/queen_a.webp", "assets/sprites/queen_b.webp"];
+finale.queenConfig = LAYOUT.queen;
+finale.queenPresent = true; // visible from the start, no descent
+finale.fairyConfig = { x: "64%", y: "54%", width: "20%", mirror: false };
+ 
