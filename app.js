@@ -709,9 +709,12 @@ function setSpriteMirror(holder, mirrored) {
     }
  
     // Keep every two-frame character animated throughout its scene.
-    ["fx-fairy-holder", "fx-butterfly-holder", "fx-queen-holder", "fx-fairy-exit"].forEach((selector) => {
+    [".fx-fairy-holder", ".fx-butterfly-holder", ".fx-queen-holder", ".fx-fairy-exit"].forEach((selector) => {
       const holder = pageEl.querySelector(selector);
-      if (holder && holder.dataset.hasTwo === "1") startWingFlap(holder, 260);
+      // The queen beats her wings more slowly than the others.
+      if (holder && holder.dataset.hasTwo === "1") {
+        startWingFlap(holder, selector === ".fx-queen-holder" ? 450 : 260);
+      }
     });
  
     // Fairy behavior — applies to any scene with fairySprites.

@@ -1,13 +1,15 @@
+Sound credits:
 bgm.mp3 --- Music by Mykola Odnoroh from Pixabay
-sfx_fairy_chimec --- Music by asproductionmusic from Pixabay
+sfx_fairy_chime --- Music by asproductionmusic from Pixabay
+All voice-overs by ME. I do not give permission to record, reproduce or reuse my audio for any case, nor to use it in training data.
 
 AI tools:
 FastOCR (urdu image to text)
 LinnkAI (translate urdu to english)
 Adobe Podcast Enhance (enhance self-made audio files)
-Deepseek (https://chat.deepseek.com/share/xiyz2i1i0m2fd9xbfd + )
+Deepseek (Main. FOr research, code generation and prompt guidance) (https://chat.deepseek.com/share/xiyz2i1i0m2fd9xbfd + https://chat.deepseek.com/share/v7jsvlghivpa0u3uxd)
 Gemini Nano Banana (Generate images for background)
 CanvaAI (background removal of sprites)
 cloudConvert AI (for image editing and conversion)
-ChatGPT
-Claude
+ChatGPT (Minor code changes) (https://chatgpt.com/share/6b337944-30c0-83e8-9f90-71904884f823 + https://chatgpt.com/share/6b337958-07c8-83e8-bc1c-0b0268203631)
+Claude (Minor code changes) (https://claude.ai/share/9137dfd0-4c38-4b42-9716-ac38e700ee4d)
