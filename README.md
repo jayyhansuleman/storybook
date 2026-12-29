@@ -101,7 +101,13 @@ Read the story in urdu or english from story/ict-urdu-story.txt. Original pictur
 │       ├── fairy_a.webp
 │       ├── fairy_b.webp
 │       ├── flower_a.webp
-│       └── flower_b.webp
+│       ├── flower_b.webp
+│       ├── flower_c.webp
+│       ├── queen_a.webp
+│       ├── queen_b.webp
+│       ├── scene10_a.webp
+│       ├── scene10_b.webp
+│       └── scene10_c.webp
 └── story/
     ├── story-image/
     │   ├── page1.jpg
@@ -109,3 +115,6 @@ Read the story in urdu or english from story/ict-urdu-story.txt. Original pictur
     │   ├── page3.jpg
     │   └── page4.jpg
     └── ict-urdu-story.txt
+```
+
+## All voice-overs by ME. I do not give permission to record, reproduce or reuse my audio for any case, nor to use it in training data.
