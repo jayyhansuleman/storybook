@@ -9,7 +9,7 @@ const storyMeta = {
         en: "Ghulam Abbas"
     }
 };
-
+ 
 const scenes = [{
         id: 1,
         image: "assets/images/scene01.webp",
@@ -106,7 +106,7 @@ const scenes = [{
             en: [0, 5.0, 10.5, 18.0],
             ur: [0, 4.7, 13.4, 21.9]
         },
-        sfx: "sfx_birds_sun",
+        sfx: "sfx_morning_sun",
         beats: [{
                 ur: "صبح کے وقت جب باغ میں بھینی بھینی ہوا چلتی۔",
                 en: "Every morning a soft breeze blew through the garden."
@@ -254,7 +254,6 @@ const scenes = [{
             en: [0, 8.0, 18.5],
             ur: [0, 8.2, 22.4]
         },
-        sfx: "sfx_sigh",
         beats: [{
                 ur: "پھول نے بڑی حسرت سے پری کی طرف دیکھا اور کوئی جواب نہ دیا، بلکہ سر کو اور بھی جھکا لیا۔",
                 en: "The flower looked at the fairy with deep longing, gave no answer, and bowed even lower."
@@ -277,6 +276,12 @@ const scenes = [{
             {
                 type: "fx",
                 name: "sighPuff",
+                beat: 3,
+                delayMs: 600
+            },
+            {
+                type: "sfx",
+                name: "sfx_sigh",
                 beat: 3,
                 delayMs: 600
             }
@@ -338,11 +343,6 @@ const scenes = [{
             "assets/sprites/flower_a.webp",
             "assets/sprites/flower_b.webp"
         ],
-        flowerConfig: {
-            x: "47%",
-            y: "62%",
-            width: "22%"
-        },
         audio: {
             ur: "assets/audio/ur/scene08.mp3",
             en: "assets/audio/en/scene08.mp3"
@@ -379,14 +379,14 @@ const scenes = [{
                 type: "fx",
                 name: "dayNightShift",
                 beat: 1,
-                delayMs: 300
+                delayMs: 100
             }
         ]
     },
     {
         id: 9,
         image: "assets/images/scene0709.webp",
-        flowerSprites: ["assets/sprites/flower_a.webp"],
+        flowerSprites: ["assets/sprites/flower_a.webp", "assets/sprites/flower_b.webp"],
         fairySprites: ["assets/sprites/fairy_a.webp", "assets/sprites/fairy_b.webp"],
         fairyBehavior: "hover",
         audio: {
@@ -425,6 +425,12 @@ const scenes = [{
         ],
         cues: [{
                 type: "fx",
+                name: "flowerSwap",
+                beat: 4,
+                delayMs: 700
+            },
+            {
+                type: "fx",
                 name: "flowerReachUp",
                 beat: 4,
                 delayMs: 700
@@ -446,37 +452,14 @@ const scenes = [{
     {
         id: 10,
         image: "assets/images/scene1011.webp",
-        flowerSprites: ["assets/sprites/flower_a.webp", "assets/sprites/flower_b.webp", "assets/sprites/flower_c.webp"],
+        flowerSprites: ["assets/sprites/flower_a.webp", "assets/sprites/flower_b.webp",
+            "assets/sprites/scene10_a.webp", "assets/sprites/scene10_b.webp", "assets/sprites/flower_c.webp"],
         queenSprites: ["assets/sprites/queen_a.webp", "assets/sprites/queen_b.webp"],
         butterflySprites: ["assets/sprites/butterfly_a.webp", "assets/sprites/butterfly_b.webp"],
-
-        // Scene 10 sprite placement.
-        flowerConfig: {
-          x: "47%",
-          y: "60%",
-          width: "22%",
-          mirror: false
-      },
-
-      queenConfig: {
-          x: "38%",
-          y: "55%",
-          width: "29%",
-          mirror: false,
-          scale: 1,
-          rotation: 0,
-          zIndex: 8
-      },
-
-      butterflyConfig: {
-          x: "53%",
-          y: "38%",
-          width: "12%",
-          mirror: false,
-          scale: 1,
-          zIndex: 7
-      },
-
+ 
+ 
+ 
+ 
         audio: {
             ur: "assets/audio/ur/scene10.mp3",
             en: "assets/audio/en/scene10.mp3"
@@ -526,6 +509,12 @@ const scenes = [{
     },
     {
         type: "fx",
+        name: "flowerSwap",
+        beat: 2,
+        delayMs: 200
+    },
+    {
+        type: "fx",
         name: "kissSparkleBurst",
         beat: 3,
         delayMs: 400
@@ -559,7 +548,7 @@ const scenes = [{
     {
         id: 11,
         image: "assets/images/scene1011.webp",
-
+ 
         flowerSprites: ["assets/sprites/flower_c.webp"],
         fairySprites: ["assets/sprites/fairy_a.webp", "assets/sprites/fairy_b.webp"],
         fairyBehavior: "hover",
@@ -568,16 +557,8 @@ const scenes = [{
             "assets/sprites/butterfly_b.webp"
         ],
         // Scene 11
-
-        butterflyConfig: {
-            x: "53%",
-            y: "38%",
-            width: "12%",
-            mirror: false,
-            scale: 1,
-            zIndex: 7
-        },
-
+ 
+ 
         audio: {
             ur: "assets/audio/ur/scene11.mp3",
             en: "assets/audio/en/scene11.mp3"
@@ -610,3 +591,26 @@ const scenes = [{
         ]
     }
 ];
+ 
+/* ---- Sprite layout, in % of the 16:9 stage (measured from the artwork) ---- */
+const LAYOUT = {
+    flower:    { x: "49%",   y: "56%", width: "27%" },
+    fairy:     { x: "34.5%", y: "48%", width: "20%", mirror: true }, // faces the flower
+    queen:     { x: "37.5%", y: "54%", width: "46%", zIndex: 8 },
+    butterfly: { x: "55%",   y: "32%", width: "22%", zIndex: 9 }
+};
+// Lines up each flower image on the same patch of soil.
+// ax, ay = soil point inside the image (%), scale = size relative to flower_a.
+const FLOWER_ANCHORS = {
+    flower_a:  { ax: 62, ay: 92, scale: 1 },
+    flower_b:  { ax: 47, ay: 97, scale: 0.82 },
+    flower_c:  { ax: 50, ay: 90, scale: 0.68 },
+    scene10_a: { ax: 41, ay: 97, scale: 0.84 },
+    scene10_b: { ax: 43, ay: 96, scale: 0.92 }
+};
+scenes.forEach((s) => {
+    if (s.flowerSprites) s.flowerConfig = LAYOUT.flower;
+    if (s.fairySprites) s.fairyConfig = LAYOUT.fairy;
+    if (s.queenSprites) s.queenConfig = LAYOUT.queen;
+    if (s.butterflySprites) s.butterflyConfig = LAYOUT.butterfly;
+});
